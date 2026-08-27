@@ -1184,6 +1184,54 @@ describe('Virtual Tree', () => {
     expect(nodes[1].classes()).toContain('is-current')
   })
 
+  test('currentNodeKey with zero key', async () => {
+    const { wrapper, treeRef } = createTree({
+      data() {
+        return {
+          currentNodeKey: 0,
+          data: [
+            {
+              id: 0,
+              label: 'node-0',
+            },
+          ],
+        }
+      },
+    })
+    await nextTick()
+    const nodes = wrapper.findAll(TREE_NODE_CLASS_NAME)
+    expect(nodes[0].classes()).toContain('is-current')
+    expect(treeRef.getCurrentKey()).toBe(0)
+    expect(treeRef.getCurrentNode()).toMatchObject({
+      id: 0,
+      label: 'node-0',
+    })
+  })
+
+  test('currentNodeKey with empty string key', async () => {
+    const { wrapper, treeRef } = createTree({
+      data() {
+        return {
+          currentNodeKey: '',
+          data: [
+            {
+              id: '',
+              label: 'empty',
+            },
+          ],
+        }
+      },
+    })
+    await nextTick()
+    const nodes = wrapper.findAll(TREE_NODE_CLASS_NAME)
+    expect(nodes[0].classes()).toContain('is-current')
+    expect(treeRef.getCurrentKey()).toBe('')
+    expect(treeRef.getCurrentNode()).toMatchObject({
+      id: '',
+      label: 'empty',
+    })
+  })
+
   test('customNodeClass', async () => {
     const { wrapper } = createTree({
       data() {
@@ -1488,7 +1536,7 @@ describe('Virtual Tree', () => {
     })
 
     test('setCheckedKeys', async () => {
-      const { treeRef } = createTree({
+      const { treeRef, wrapper } = createTree({
         data() {
           return {
             showCheckbox: true,
@@ -1542,6 +1590,26 @@ describe('Virtual Tree', () => {
       const halfCheckedKeys = treeRef.getHalfCheckedKeys()
       expect(checkedKeys.toString()).toBe(['1-1', '1-1-1', '1-1-2'].toString())
       expect(halfCheckedKeys.toString()).toBe(['1'].toString())
+
+      const allCheckedKeys = [
+        '1',
+        '1-1',
+        '1-1-1',
+        '1-1-2',
+        '1-2',
+        '1-2-1',
+        '1-3',
+      ]
+      treeRef.setCheckedKeys(['1'])
+      await nextTick()
+      expect(treeRef.getCheckedKeys()).toEqual(allCheckedKeys)
+
+      treeRef.setCheckedKeys([])
+      await nextTick()
+      expect(treeRef.getCheckedKeys()).toHaveLength(0)
+
+      await wrapper.find(TREE_NODE_CHECKBOX_CLASS_NAME).trigger('click')
+      expect(treeRef.getCheckedKeys()).toEqual(allCheckedKeys)
     })
 
     test('setChecked', async () => {
